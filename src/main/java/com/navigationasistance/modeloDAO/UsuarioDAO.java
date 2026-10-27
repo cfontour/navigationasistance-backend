@@ -31,6 +31,13 @@ public class UsuarioDAO implements UsuarioInterface {
 	}
 
 	@Override
+	public List<Usuario> listarRol(String rol) {
+		String sql = "SELECT * FROM usuario WHERE rol = ?";
+		List<Usuario> list = template.query(sql, new UsuarioRowMapper(), rol);
+		return list;
+	}
+
+	@Override
 	public Usuario listarId(String id) {
 		String sql = "SELECT * FROM usuario WHERE id = ?";
 		return template.queryForObject(sql, new Object[]{id}, new UsuarioRowMapper());

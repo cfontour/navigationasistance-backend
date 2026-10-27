@@ -26,6 +26,11 @@ public class UsuarioService implements UsuarioInterface {
 	}
 
 	@Override
+	public List<Usuario> listarRol(String rol) {
+		return dao.listarRol(rol);
+	}
+
+	@Override
 	public Usuario listarId(String id) {
 		return dao.listarId(id);
 	}

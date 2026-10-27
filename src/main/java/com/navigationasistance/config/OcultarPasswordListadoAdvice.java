@@ -42,7 +42,8 @@ public class OcultarPasswordListadoAdvice implements ResponseBodyAdvice<Object> 
         }
 
         boolean esListado = path.endsWith("/usuarios/listar")
-                || path.contains("/usuarios/listarGrupo/");
+                || path.contains("/usuarios/listarGrupo/")
+                || path.contains("/usuarios/rol/");
 
         if (!esListado) {
             return body;

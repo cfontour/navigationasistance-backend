@@ -40,6 +40,17 @@ public class UsuarioControler {
 		}
 	}
 
+	// muestra los usuarios de un rol (el rol siempre en mayúscula)
+	@GetMapping("/rol/{rol}")
+	public ResponseEntity<List<Usuario>> listarRol(@PathVariable String rol) {
+		try {
+			List<Usuario> lista = service.listarRol(rol.trim().toUpperCase());
+			return new ResponseEntity<>(lista, HttpStatus.OK);
+		} catch (Exception e) {
+			return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+		}
+	}
+
 	@GetMapping("/listar/{idSolicitante}")
 	public ResponseEntity<?> listarConRol(@PathVariable String idSolicitante) {
 		Usuario solicitante = service.listarId(idSolicitante);

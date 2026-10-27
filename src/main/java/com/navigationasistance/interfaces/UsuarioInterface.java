@@ -9,6 +9,8 @@ public interface UsuarioInterface {
 
 	List<Usuario> listarGrupo(String grupo);
 
+	List<Usuario> listarRol(String rol);
+
 	Usuario listarId(String id);
 
 	Usuario getUsuarioByEmail(String email);
