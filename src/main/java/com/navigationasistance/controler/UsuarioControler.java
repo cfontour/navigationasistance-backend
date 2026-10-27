@@ -121,6 +121,41 @@ public class UsuarioControler {
 		return "Contraseña actualizada";
 	}
 
+	// cambio de contraseña por el propio usuario (verifica la contraseña actual)
+	@PutMapping("/{id}/password")
+	public ResponseEntity<?> actualizarPassword(
+			@PathVariable String id,
+			@RequestBody Map<String, String> body) {
+
+		String passwordActual = body.get("passwordActual");
+		String passwordNueva = body.get("passwordNueva");
+
+		if (passwordActual == null || passwordNueva == null || passwordNueva.trim().isEmpty()) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body("Debe indicar la contraseña actual y la nueva");
+		}
+
+		try {
+			if (service.login(id, passwordActual) == null) {
+				return ResponseEntity.status(HttpStatus.FORBIDDEN)
+						.body("Usuario o contraseña actual incorrectos");
+			}
+
+			Usuario u = new Usuario();
+			u.setId(id);
+			u.setPassword(passwordNueva);
+
+			if (service.cambiarPassword(u) == 1) {
+				return ResponseEntity.ok("Contraseña actualizada correctamente");
+			} else {
+				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+						.body("No se pudo actualizar la contraseña");
+			}
+		} catch (Exception e) {
+			return new ResponseEntity<>("Error al actualizar la contraseña", HttpStatus.INTERNAL_SERVER_ERROR);
+		}
+	}
+
 	@DeleteMapping("/eliminar/{id}")
 	public String delete(@PathVariable String id, Model model) {
 		int r = service.delUsuario(id);
