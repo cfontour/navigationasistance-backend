@@ -3,6 +3,7 @@ package com.navigationasistance.controler;
 import com.navigationasistance.modelo.Usuario;
 import com.navigationasistance.service.UsuarioService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
@@ -153,6 +154,44 @@ public class UsuarioControler {
 			}
 		} catch (Exception e) {
 			return new ResponseEntity<>("Error al actualizar la contraseña", HttpStatus.INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	// cambio de rol, solo permitido a un ADMINISTRADOR (el rol siempre en mayúscula)
+	@PutMapping("/{id}/rol")
+	public ResponseEntity<?> actualizarRol(
+			@PathVariable String id,
+			@RequestBody Map<String, String> body) {
+
+		String idSolicitante = body.get("idSolicitante");
+		String rol = body.get("rol");
+
+		if (idSolicitante == null || rol == null || rol.trim().isEmpty()) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body("Debe indicar el solicitante y el rol");
+		}
+
+		try {
+			Usuario solicitante;
+			try {
+				solicitante = service.listarId(idSolicitante);
+			} catch (EmptyResultDataAccessException e) {
+				solicitante = null;
+			}
+
+			if (solicitante == null || !"ADMINISTRADOR".equalsIgnoreCase(solicitante.getRol())) {
+				return ResponseEntity.status(HttpStatus.FORBIDDEN)
+						.body("Acceso no autorizado");
+			}
+
+			if (service.actualizarRol(id, rol.trim().toUpperCase()) == 1) {
+				return ResponseEntity.ok("Rol actualizado correctamente");
+			} else {
+				return ResponseEntity.status(HttpStatus.NOT_FOUND)
+						.body("Usuario no encontrado");
+			}
+		} catch (Exception e) {
+			return new ResponseEntity<>("Error al actualizar el rol", HttpStatus.INTERNAL_SERVER_ERROR);
 		}
 	}
 

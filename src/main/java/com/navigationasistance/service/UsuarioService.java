@@ -65,4 +65,9 @@ public class UsuarioService implements UsuarioInterface {
 		return dao.actualizarGrupo(usuarioId, nuevoGrupo);
 	}
 
+	@Override
+	public int actualizarRol(String usuarioId, String nuevoRol) {
+		return dao.actualizarRol(usuarioId, nuevoRol);
+	}
+
 }

@@ -25,5 +25,7 @@ public interface UsuarioInterface {
 
 	int actualizarGrupo(String usuarioId, String nuevoGrupo);
 
+	int actualizarRol(String usuarioId, String nuevoRol);
+
 	Usuario login(String id, String password);
 }
