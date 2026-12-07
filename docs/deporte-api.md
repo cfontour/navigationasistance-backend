@@ -423,6 +423,36 @@ Solo aparecen las actividades con al menos un entrenamiento en el rango.
 
 ---
 
+## C) Links para compartir (portal)
+
+Link público de solo lectura a un entrenamiento o a una comparación de dos, para mandar por WhatsApp.
+Tabla `deporte.compartido` (script `docs/bd/02_deporte_compartido.sql`). Vence a los **30 días** o al anularlo.
+El link (`detalle.html?t=…` o `comparar.html?t=…`) lleva un código al azar de 128 bits, **nunca el `recorridoId`**:
+como la API es abierta, con el `recorridoId` cualquiera podría borrar el entrenamiento.
+
+### 14. `POST /deporte/compartido/crear`
+
+Body: `{"recorridoA": "uuid", "recorridoB": "uuid" | null, "usuarioId": "9119"}`. Con `recorridoB` es una comparación.
+Los entrenamientos tienen que existir (`404`) y ser de `usuarioId` (`403`).
+Respuesta: `{"token", "tipo": "ENTRENAMIENTO" | "COMPARACION", "recorridoA", "recorridoB", "usuarioId", "creado", "vence", "anulado"}`.
+
+### 15. `GET /deporte/compartido/recorrido/{recorridoId}`
+
+Links vigentes (no vencidos ni anulados) en los que participa el entrenamiento, como A o como B. Mismo formato que el 14.
+
+### 16. `POST /deporte/compartido/anular/{token}`
+
+Anula el link: deja de abrirse en el acto. `404` si no existe o ya estaba anulado.
+
+### 17. `GET /deporte/compartido/{token}` (vista pública)
+
+`404` si no existe, venció o fue anulado. Si no:
+`{"tipo", "vence", "compartidoPor": "Nombre Apellido" | null, "entrenamientos": [ … ]}`, con uno o dos elementos en el formato de
+`/completo` (12), **sin** `recorridoId`, `usuarioId`, `notas`, `dispositivo`, `appVersion`, `creado`, `actualizado`,
+batería ni RSSI de los puntos, ni `detalle` de los eventos.
+
+---
+
 ## Flujo recomendado para el reloj (al terminar un entrenamiento)
 
 1. `POST /deporte/entrenamiento/guardar` (resumen + `agua`/`tierra`). **Siempre primero**: muestras, vueltas y eventos dan `404` si el entrenamiento no existe.
