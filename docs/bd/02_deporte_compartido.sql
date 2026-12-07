@@ -20,7 +20,7 @@ BEGIN;
 
 CREATE TABLE IF NOT EXISTS deporte.compartido (
     token        varchar(40)  PRIMARY KEY,                -- 128 bits al azar, base64url
-    tipo         varchar(12)  NOT NULL CHECK (tipo IN ('ENTRENAMIENTO', 'COMPARACION')),
+    tipo         varchar(16)  NOT NULL CHECK (tipo IN ('ENTRENAMIENTO', 'COMPARACION')),
     recorrido_a  uuid         NOT NULL REFERENCES deporte.entrenamiento (recorrido_id) ON DELETE CASCADE,
     recorrido_b  uuid                  REFERENCES deporte.entrenamiento (recorrido_id) ON DELETE CASCADE,
     usuario_id   varchar      NOT NULL,                   -- quien compartió (= public.usuario.id)
@@ -34,6 +34,9 @@ CREATE TABLE IF NOT EXISTS deporte.compartido (
 
 COMMENT ON TABLE deporte.compartido IS
     'Links públicos de solo lectura (portal: compartido.html?t=token). Vencen en "vence" (hora de Montevideo) o al anularlos.';
+
+-- v1 tenía varchar(12) y 'ENTRENAMIENTO' tiene 13 letras: si la tabla ya existía, se agranda.
+ALTER TABLE deporte.compartido ALTER COLUMN tipo TYPE varchar(16);
 
 CREATE INDEX IF NOT EXISTS compartido_recorrido_a_idx ON deporte.compartido (recorrido_a);
 CREATE INDEX IF NOT EXISTS compartido_recorrido_b_idx ON deporte.compartido (recorrido_b);
